@@ -66,7 +66,8 @@ export function animateTopLevelCategoris(dat) {
   const circleAnchorDims = document.getElementById("top-level-anchor").getBoundingClientRect();
   const svgContainerDims = document.getElementById("svg-container").getBoundingClientRect();
   const svgContainer = d3.select("#svg-container");
-  console.log(circleAnchorDims);
+  console.log("circleAnchorDims", circleAnchorDims);
+  console.log("svgContainerDims", svgContainerDims);
   svgContainer
     .append("line")
     .attr("id", "non-active-anchor")
