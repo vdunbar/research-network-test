@@ -64,6 +64,7 @@ export function generateTopLevelCategories(dat) {
 
 export function animateTopLevelCategoris(dat) {
   const circleAnchorDims = document.getElementById("top-level-anchor").getBoundingClientRect();
+  const svgContainerDims = document.getElementById("svg-container").getBoundingClientRect();
   const svgContainer = d3.select("#svg-container");
   console.log(circleAnchorDims);
   svgContainer
@@ -71,8 +72,8 @@ export function animateTopLevelCategoris(dat) {
     .attr("id", "non-active-anchor")
     .attr("x1", circleAnchorDims.left - circleAnchorDims.width - padding)
     .attr("x2", circleAnchorDims.left - circleAnchorDims.width - padding)
-    .attr("y1", 50)
-    .attr("y2", circleAnchorDims.top)
+    .attr("y1", circleAnchorDims.bottom - svgContainerDims.bottom)
+    .attr("y2", circleAnchorDims.top - svgContainerDims.top)
     //.attr("stroke", "none")
     //.attr("opacity", 0)
     .attr("stroke-width", 2);
