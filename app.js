@@ -5,6 +5,7 @@ import * as topLevel from "https://cdn.jsdelivr.net/gh/vdunbar/research-network-
 //const dat = await d3.csv("../data/data.csv");
 const dat = await d3.csv("https://cdn.jsdelivr.net/gh/vdunbar/research-network-test@main/data.csv");
 
+window.addEventListener("load", () => {
 // Get dimensions of the hard coded div in the html
 const dims = document.getElementById("service-map").getBoundingClientRect();
 // Define layout geometry once so everything stays aligned
@@ -18,3 +19,4 @@ const anchorRadius = Math.min(centerX, centerY) - categoryRadius - padding;
 topLevel.generateTopLevelCategories(dat);
 // Animcate top level categories
 topLevel.animateTopLevelCategoris(dat);
+});
