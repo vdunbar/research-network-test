@@ -73,8 +73,8 @@ export function animateTopLevelCategoris(dat) {
     .attr("id", "non-active-anchor")
     .attr("x1", circleAnchorDims.left - circleAnchorDims.width - padding)
     .attr("x2", circleAnchorDims.left - circleAnchorDims.width - padding)
-    .attr("y1", circleAnchorDims.bottom - svgContainerDims.bottom)
-    .attr("y2", circleAnchorDims.top - svgContainerDims.top)
+    .attr("y1", circleAnchorDims.bottom)
+    .attr("y2", circleAnchorDims.top)
     //.attr("stroke", "none")
     //.attr("opacity", 0)
     .attr("stroke-width", 2);
