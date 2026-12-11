@@ -1,5 +1,5 @@
 import * as d3 from "https://cdn.skypack.dev/d3@7";
-import * as topLevel from "https://cdn.jsdelivr.net/gh/vdunbar/research-network-test@e420748/01_top-level-categories.js";
+import * as topLevel from "https://cdn.jsdelivr.net/gh/vdunbar/research-network-test@433dfb8/01_top-level-categories.js";
 //import * as topLevel from "./01_top-level-categories.js";
 
 
