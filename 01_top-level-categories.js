@@ -73,7 +73,7 @@ export function animateTopLevelCategoris(dat) {
     .attr("x2", circleAnchorDims.left)
     .attr("y1", circleAnchorDims.bottom)
     .attr("y2", circleAnchorDims.top)
-    .attr("stroke", "blue")
+    //.attr("stroke", "none")
     //.attr("opacity", 0)
     .attr("stroke-width", 2);
   // Get the lines coordinates to set position points when the 
