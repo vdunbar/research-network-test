@@ -63,29 +63,31 @@ export function generateTopLevelCategories(dat) {
 }
 
 export function animateTopLevelCategoris(dat) {
-  const circleAnchorDims = document.getElementById("top-level-anchor").getBoundingClientRect();
-  const svgContainerDims = document.getElementById("svg-container").getBoundingClientRect();
   const svgContainer = d3.select("#svg-container");
+  const circleAnchor = d3.select("#top-level-anchor");
+  const circleAnchorDims = circleAnchor.node().getBBox();
   console.log("circleAnchorDims", circleAnchorDims);
-  console.log("svgContainerDims", svgContainerDims);
   svgContainer
     .append("line")
     .attr("id", "non-active-anchor")
-    .attr("x1", circleAnchorDims.left - circleAnchorDims.width - padding)
-    .attr("x2", circleAnchorDims.left - circleAnchorDims.width - padding)
-    .attr("y1", circleAnchorDims.bottom)
-    .attr("y2", circleAnchorDims.top)
+    .attr("x1", circleAnchorDims.x)
+    .attr("x2", circleAnchorDims.x)
+    .attr("y1", circleAnchorDims.y)
+    .attr("y2", circleAnchorDims.y + circleAnchorDims.height)
     //.attr("stroke", "none")
     //.attr("opacity", 0)
     .attr("stroke-width", 2);
   // Get the lines coordinates to set position points when the 
   // animation happens
-  const lineAnchor = document.getElementById("non-active-anchor").getBoundingClientRect();
+  const lineAnchor = d3.select("#non-active-anchor").node().getBBox();
+  console.log(lineAnchor);
+  const svgContainerDims = d3.select("#svg-container").node().getBBox();
+  console.log(svgContainerDims);
   // Get equally spaced points along the line based on the length of the
   // dataset
     const lineAnchorScale = d3.scalePoint()
     .domain(d3.range(dat.length))
-    .range([lineAnchor.bottom, lineAnchor.top])
+    .range([0, lineAnchor.height])
     .padding(0);
   
     // ANIMATIONS
@@ -132,7 +134,7 @@ export function animateTopLevelCategoris(dat) {
         })
         .transition()
         .duration(250)
-        .attr("transform", (d,i) => `translate(${lineAnchor.x - circleAnchorDims.width - padding}, ${lineAnchorScale(i)}) scale(0.5)`);
+        .attr("transform", (d,i) => `translate(${lineAnchor.x}, ${lineAnchorScale(i)+(svgContainerDims.height-lineAnchor.height)}) scale(0.4)`);
     });
   // function to reset the visual when the active node is selected
     function resetAllGroups() {
