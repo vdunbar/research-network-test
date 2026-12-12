@@ -1,55 +1,68 @@
 import * as d3 from "https://cdn.skypack.dev/d3@7";
 
-// Get dimensions of the hard coded div in the html
-const dims = document.getElementById("service-map").getBoundingClientRect();
-// Define layout geometry once so everything stays aligned
-const centerX = dims.width / 2;
-const centerY = dims.height / 2;
-const categoryRadius = 60;
-const padding = 10;
-const anchorRadius = Math.min(centerX, centerY) - categoryRadius - padding;
+export function runApp (data, div) {
+  function getDimsSvg (obj){
+    const objDims = d3.select(obj).node().getBBox();
+    return objDims;
+  }
 
-export function generateTopLevelCategories(dat) {
-  // Create SVG container with matching coordinate space
+  function getDimsHtml (obj){
+    const objDims = document.getElementById(obj).getBoundingClientRect();
+    return objDims;
+  }
+
+  const serviceMapDims = getDimsHtml(div); // Get dimensions of the hard coded div in the html
+  const serviceMapCentre = serviceMapDims.width / 2; // Find the centre point
+  const topLevelCategoryRadius = (serviceMapCentre * 2)/data.length; // Calculate the radius for topLevelCategory radius
+  const padding = 5; // Add some breathing room between top level categories
+  const topLevelAnchorRadius = serviceMapCentre - topLevelCategoryRadius - padding; // Radius for the anchor so that the top level categories don't go beyond the 'walls' of the service map
+
+  const coordsList = {
+    serviceMapDims,
+    serviceMapCentre,
+    topLevelCategoryRadius,
+    topLevelAnchorRadius
+  }
+
+  const angleStep = (2 * Math.PI) / data.length; // number of radians
+  const startAngle = -Math.PI / 2; // Starts the first circle at 12 instead of 3
+
+  // Do the math for each point and store the centre point of each top level category in our data
+  data.forEach((d, i) => {
+    const angle = startAngle + i * angleStep;
+    d.topLevelx = coordsList.serviceMapCentre + coordsList.topLevelAnchorRadius * Math.cos(angle);
+    d.topLevely = coordsList.serviceMapCentre + coordsList.topLevelAnchorRadius * Math.sin(angle);
+  });
+////////////////
   const svgContainer = d3
     .select("#service-map")
     .append("svg")
     .attr("id", "svg-container")
-    .attr("width", dims.width)
-    .attr("height", dims.height)
-    .attr("viewBox", `0 0 ${dims.width} ${dims.height}`);
+    .attr("width", coordsList.serviceMapCentre)
+    .attr("height", coordsList.serviceMapCentre)
+    .attr("viewBox", `0 0 ${coordsList.serviceMapDims.width} ${coordsList.serviceMapDims.height}`);
 
-  // Create parent anchor circle
+  // Attach the top level anchoring cirlce
   svgContainer
     .append("circle")
-    .attr("cx", centerX)
-    .attr("cy", centerY)
-    .attr("r", anchorRadius)
+    .attr("cx", coordsList.serviceMapCentre)
+    .attr("cy", coordsList.serviceMapCentre)
+    .attr("r", coordsList.topLevelAnchorRadius)
     .attr("id", "top-level-anchor");
-
-  // Calculate coordinates and attach them directly to `dat`
-  const angleStep = (2 * Math.PI) / dat.length;
-  const startAngle = -Math.PI / 2; // Optional: starts the first circle at 12 o'clock instead of 3 o'clock
-
-  dat.forEach((d, i) => {
-    const angle = startAngle + i * angleStep;
-    d.x = centerX + anchorRadius * Math.cos(angle);
-    d.y = centerY + anchorRadius * Math.sin(angle);
-  });
 
   // Create category groups bound directly to `dat`
   const svgTopLevelCategories = svgContainer
     .selectAll(".top-level-category")
-    .data(dat)
+    .data(data)
     .join("g")
     .attr("class", "top-level-category")
-    .attr("transform", (d) => `translate(${d.x}, ${d.y})`);
+    .attr("transform", (d) => `translate(${d.topLevelx}, ${d.topLevely})`);
 
   // Append circles
-  svgTopLevelCategories.append("circle").attr("r", categoryRadius);
+  svgTopLevelCategories.append("circle").attr("r", coordsList.topLevelCategoryRadius);
 
-  // Append wrapped HTML text via foreignObject (styled in style.css)
-  const boxSize = categoryRadius * 1.6;
+  // Append wrapped HTML text via foreignObject
+  const boxSize = coordsList.topLevelCategoryRadius * 1.6;
 
   svgTopLevelCategories
     .append("foreignObject")
@@ -60,88 +73,92 @@ export function generateTopLevelCategories(dat) {
     .append("xhtml:div")
     .attr("class", "top-level-category-label")
     .text((d) => d.researchLifeCycle);
-}
 
-export function animateTopLevelCategoris(dat) {
-  const svgContainer = d3.select("#svg-container");
-  const circleAnchor = d3.select("#top-level-anchor");
-  const circleAnchorDims = circleAnchor.node().getBBox();
-  console.log("circleAnchorDims", circleAnchorDims);
-  svgContainer
-    .append("line")
-    .attr("id", "non-active-anchor")
-    .attr("x1", circleAnchorDims.x)
-    .attr("x2", circleAnchorDims.x)
-    .attr("y1", circleAnchorDims.y)
-    .attr("y2", circleAnchorDims.y + circleAnchorDims.height)
-    .attr("opacity", 0)
-    .attr("stroke-width", 2);
-  // Get the lines coordinates to set position points when the 
-  // animation happens
-  const lineAnchor = d3.select("#non-active-anchor").node().getBBox();
-  console.log(lineAnchor);
-  const svgContainerDims = d3.select("#svg-container").node().getBBox();
-  console.log(svgContainerDims);
-  // Get equally spaced points along the line based on the length of the
-  // dataset
+    const topLevelAnchorDims = getDimsSvg("#top-level-anchor");
+    const svgContainerDims = getDimsSvg("#svg-container");
+    console.log("topLevelAnchorDims", topLevelAnchorDims)
     const lineAnchorScale = d3.scalePoint()
-    .domain(d3.range(dat.length))
-    .range([0, lineAnchor.height])
+    .domain(d3.range(data.length - 1))
+    .range([svgContainerDims.height - topLevelAnchorDims.height, topLevelAnchorDims.height])
     .padding(0);
+////////////////////////
   
-    // ANIMATIONS
-  
-      // THIS WAS COPIED FROM 01 FILE IT SHOULD NOT NEED TO BE DUPLICATED!
-    const angleStep = (2 * Math.PI) / dat.length;
-    const startAngle = -Math.PI / 2; // Optional: starts the first circle at 12 o'clock instead of 3 o'clock
-  
-    dat.forEach((d, i) => {
-      const angle = startAngle + i * angleStep;
-      d.x = centerX + anchorRadius * Math.cos(angle);
-      d.y = centerY + anchorRadius * Math.sin(angle);
-    });
-  
-    // THIS IS NEW CONTENT
-    // Set an active node
-  let activeNode = null;
-  // Get the top level categories
-  const svgTopLevelCategories = d3.selectAll(".top-level-category");
-  // Define on click behaviour
-    svgTopLevelCategories.on("click", function (event) {
-      event.stopPropagation();
+    let activeNode = null;
+    // Get the top level categories
+    //const svgTopLevelCategories = d3.selectAll(".top-level-category");
+    // Define on click behaviour
+      svgTopLevelCategories.on("click", function (event) {
+        event.stopPropagation();
   // If you click on the active node, run the reset function
-      if (activeNode === this) {
-        activeNode = null;
-        resetAllGroups();
-        return;
-      }
+        if (activeNode === this) {
+          activeNode = null;
+          resetAllGroups();
+          return;
+        }
   // define the active node
-      activeNode = this;
-      const x = +this.getAttribute("data-x");
-      const y = +this.getAttribute("data-y");
+        activeNode = this;
+        const x = +this.getAttribute("data-x");
+        const y = +this.getAttribute("data-y");
   // reposition the active node to the centre
-      d3.select(this)
-        .transition()
-        .duration("50")
-        .attr("transform", `translate(${centerX}, ${centerY})`);
+        d3.select(this)
+          .transition()
+          .duration("50")
+          .attr("transform", `translate(${coordsList.serviceMapCentre}, ${coordsList.serviceMapCentre})`);
   // for anything not an active node in this class, move it to the left
   // and make it smaller
-  
+        svgTopLevelCategories
+          .filter(function () {
+            return this != activeNode;
+          })
+          .transition()
+          .duration(250)
+          .attr("transform", (d,i) => `translate(${topLevelAnchorDims.x}, ${lineAnchorScale(i)}) scale(0.4)`);
+      
       svgTopLevelCategories
-        .filter(function () {
-          return this != activeNode;
-        })
-        .transition()
-        .duration(250)
-        .attr("transform", (d,i) => `translate(${lineAnchor.x}, ${lineAnchorScale(i)+(svgContainerDims.height-lineAnchor.height)}) scale(0.4)`);
-    });
+  .on("mouseenter", function (event, d) {
+    // 1. Do nothing if this is the currently active element
+    if (!activeNode || this === activeNode) return;
+const nonActiveNodes = svgTopLevelCategories
+    .filter(function () {
+      return this !== activeNode;
+    })
+    .nodes();
+
+  const filteredIndex = nonActiveNodes.indexOf(this);
+    // 2. Rescale the hovered non-active element
+    d3.select(this)
+      .transition()
+      .duration(200)
+      .attr("transform", (d,i) => `translate(${topLevelAnchorDims.x}, ${lineAnchorScale(filteredIndex)}) scale(0.6)`);
+  })
+
+  .on("mouseleave", function (event, d) {
+
+    if (!activeNode || this === activeNode) return;
+const nonActiveNodes = svgTopLevelCategories
+    .filter(function () {
+      return this !== activeNode;
+    })
+    .nodes();
+
+  const filteredIndex = nonActiveNodes.indexOf(this);
+    d3.select(this)
+      .transition()
+      .duration(200)
+      .attr("transform", (d,i) => `translate(${topLevelAnchorDims.x}, ${lineAnchorScale(filteredIndex)}) scale(0.4)`);
+  })
+
+        });
+
+      
+
   // function to reset the visual when the active node is selected
     function resetAllGroups() {
       svgTopLevelCategories
-      .data(dat)
+      .data(data)
       .transition()
       .duration(250)
-      .attr("transform", d => `translate(${d.x}, ${d.y}) scale(1)`)
+      .attr("transform", d => `translate(${d.topLevelx}, ${d.topLevely}) scale(1)`)
     }
     d3.select("svg").on("click", function(){
       if(activeNode !== null){
@@ -149,4 +166,5 @@ export function animateTopLevelCategoris(dat) {
         resetAllGroups();
       }
     });
+    
 }
