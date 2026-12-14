@@ -129,7 +129,7 @@ export function runApp(data, div) {
         return this != activeNode;
       })
       .transition()
-      .duration(250)
+      .duration(350)
       .attr(
         "transform",
         (d, i) =>
@@ -188,7 +188,7 @@ export function runApp(data, div) {
         // 2. Rescale the hovered non-active element
         d3.select(this)
           .transition()
-          .duration(200)
+          .duration(350)
           .attr(
             "transform",
             (d, i) =>
@@ -207,7 +207,7 @@ export function runApp(data, div) {
         const filteredIndex = nonActiveNodes.indexOf(this);
         d3.select(this)
           .transition()
-          .duration(200)
+          .duration(350)
           .attr(
             "transform",
             (d, i) =>
@@ -221,7 +221,7 @@ export function runApp(data, div) {
     svgTopLevelCategories
       .data(data)
       .transition()
-      .duration(250)
+      .duration(350)
       .attr(
         "transform",
         (d) => `translate(${d.topLevelx}, ${d.topLevely}) scale(1)`,
