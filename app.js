@@ -1,18 +1,16 @@
-
-
-import * as app from "https://cdn.jsdelivr.net/gh/vdunbar/research-network-test@76c01ba/01_top-level-categories.js";
+import * as app from "https://cdn.jsdelivr.net/gh/vdunbar/research-network-test@848d63e/01_top-level-categories.js";
 import * as d3 from "https://cdn.skypack.dev/d3@7";
 //import * as app from "./01_top-level-categories.js";
 
-
-
 // Load data
 //const dat = await d3.csv("../data/data.csv");
-const dat = await d3.csv("https://cdn.jsdelivr.net/gh/vdunbar/research-network-test@latest/data.csv");
+const dat = await d3.csv(
+  "https://cdn.jsdelivr.net/gh/vdunbar/research-network-test@latest/data.csv",
+);
 //const updatedDat = topLevel.updateDat(dat);
 
 function initServiceMap() {
-app.runApp(dat, "service-map");
+  app.runApp(dat, "service-map");
 }
 
 if (document.readyState === "complete") {
