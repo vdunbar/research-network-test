@@ -117,7 +117,7 @@ export function runApp(data, div) {
     // reposition the active node to the centre
     d3.select(this)
       .transition()
-      .duration("50")
+      .duration("200")
       .attr(
         "transform",
         `translate(${coordsList.serviceMapCentre - coordsList.topLevelCategoryRadius * 0.7}, ${coordsList.serviceMapCentre})`,
@@ -129,7 +129,9 @@ export function runApp(data, div) {
         return this != activeNode;
       })
       .transition()
-      .duration(350)
+      .delay((d, i) => i * 25) // Stagger each transition by 100ms
+      .duration(600)
+      .ease(d3.easeCubicInOut)
       .attr(
         "transform",
         (d, i) =>
@@ -168,9 +170,26 @@ export function runApp(data, div) {
       svgContainer
         .append("path")
         .attr("id", "sub-topic-container")
-        .attr("d", bubblePath);
-      console.log(coordsList);
-      console.log(svgContainerDims);
+        .attr("d", bubblePath)
+        .attr("fill", "none")
+        .attr("stroke", "#3498db")
+        .attr("stroke-width", 2)
+
+        // Hide the path immediately
+        .each(function () {
+          const length = this.getTotalLength();
+
+          d3.select(this)
+            .attr("stroke-dasharray", length)
+            .attr("stroke-dashoffset", length);
+        })
+
+        // Animate the drawing
+        .transition()
+        .delay(300)
+        .duration(800)
+        .ease(d3.easeLinear)
+        .attr("stroke-dashoffset", 0);
     }
 
     // CONTROLS MOUSE OVER ON MINIMIZED TOP LEVEL
@@ -221,7 +240,7 @@ export function runApp(data, div) {
     svgTopLevelCategories
       .data(data)
       .transition()
-      .duration(350)
+      .duration(1000)
       .attr(
         "transform",
         (d) => `translate(${d.topLevelx}, ${d.topLevely}) scale(1)`,
